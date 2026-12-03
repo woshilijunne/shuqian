@@ -1,0 +1,25 @@
+# Build outputs
+out-*/
+build/
+
+# Android packages and signing files
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+*.p12
+
+# Local configuration and secrets
+local.properties
+.env
+.env.*
+!.env.example
+
+# Node and editor files
+node_modules/
+.npm/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
