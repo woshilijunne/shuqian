@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:colorAccent">#4DC6A5</item>
-        <item name="android:statusBarColor">#17191D</item>
-        <item name="android:navigationBarColor">#17191D</item>
+    <style name="AppTheme" parent="SqLight" />
+    <style name="SqLight" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#216656</item>
+        <item name="android:windowBackground">#F6F9F5</item>
+        <item name="android:statusBarColor">#F6F9F5</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="SqDark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#91D6BF</item>
+        <item name="android:windowBackground">#101C19</item>
+        <item name="android:statusBarColor">#101C19</item>
+        <item name="android:navigationBarColor">#1C2A25</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

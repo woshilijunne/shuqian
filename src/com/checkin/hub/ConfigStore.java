@@ -235,7 +235,7 @@ public class ConfigStore {
     public void setMeta(String siteId, String key, String val) {
         android.content.SharedPreferences.Editor editor = prefs.edit().putString("meta_" + siteId + "_" + key, val);
         if ("st".equals(key)) editor.putString("meta_" + siteId + "_stTime",
-                new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(new java.util.Date()));
+                new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(new java.util.Date()));
         editor.apply();
     }
     public String getMeta(String siteId, String key) {

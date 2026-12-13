@@ -1,11 +1,12 @@
 package com.checkin.hub;
 
 import android.app.Activity;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
@@ -13,6 +14,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -51,58 +53,11 @@ public class WebActivity extends Activity {
         if (checkinSpec == null) checkinSpec = "";
         if (balanceSpec == null) balanceSpec = "";
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(23, 25, 29));
-
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        int inset = dp(14);
-        bar.setPadding(inset, inset, inset, inset);
-        bar.setBackgroundColor(Color.rgb(35, 38, 43));
-        TextView hint = new TextView(this);
-        String hintText = name + "\n";
-        if (mode.equals("login")) hintText += "登录";
-        else if (mode.equals("balance")) hintText += "读取余额中…";
-        else if (mode.equals("learn")) hintText += "学习接口 · 录制中";
-        else hintText += "签到中…";
-        hint.setText(hintText);
-        hint.setTextColor(Color.rgb(240, 245, 242));
-        hint.setTextSize(14);
-        hint.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        bar.addView(hint);
-
-        if (mode.equals("learn")) {
-            Button cancel = new Button(this);
-            cancel.setText("取消");
-            cancel.setAllCaps(false);
-            cancel.setTextColor(Color.rgb(240, 245, 242));
-            cancel.setBackgroundColor(Color.rgb(58, 62, 68));
-            cancel.setOnClickListener(v -> finish());
-            LinearLayout.LayoutParams cparams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            cparams.setMargins(0, 0, dp(8), 0);
-            bar.addView(cancel, cparams);
-
-            Button save = new Button(this);
-            save.setText("保存");
-            save.setAllCaps(false);
-            save.setTextColor(Color.rgb(16, 26, 25));
-            save.setBackgroundColor(Color.rgb(77, 198, 165));
-            save.setContentDescription("保存学习结果");
-            save.setOnClickListener(v -> learnSave());
-            bar.addView(save);
-        } else {
-            Button done = new Button(this);
-            done.setText("完成");
-            done.setAllCaps(false);
-            done.setTextColor(Color.rgb(16, 26, 25));
-            done.setBackgroundColor(Color.rgb(77, 198, 165));
-            done.setOnClickListener(v -> finish());
-            bar.addView(done);
-        }
-        root.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        SqUi ui = new SqUi(this);
+        ui.applyBars(getWindow());
+        LinearLayout root = ui.column();
+        root.setBackgroundColor(ui.bg);
+        root.addView(buildToolbar(ui));
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -136,7 +91,7 @@ public class WebActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        if (mode.equals("learn")) root.addView(buildLearnBar());
+        if (mode.equals("learn")) root.addView(buildLearnBar(ui));
 
         setContentView(root);
         web.loadUrl(url);
@@ -145,32 +100,55 @@ public class WebActivity extends Activity {
         if (!mode.equals("learn")) h.postDelayed(() -> attempt(), 3500);
     }
 
-    /** 学习模式底部说明条 + 实时录制计数 */
-    private LinearLayout buildLearnBar() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16), dp(12), dp(16), dp(14));
-        box.setBackgroundColor(Color.rgb(31, 47, 43));
+    private LinearLayout buildToolbar(SqUi ui) {
+        boolean learning = mode.equals("learn");
+        LinearLayout bar = ui.row();
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(ui.dp(learning ? 4 : 16), ui.dp(8), ui.dp(16), ui.dp(8));
+        if (learning) {
+            ImageButton close = ui.iconButton("close", "取消学习");
+            close.setOnClickListener(v -> finish());
+            bar.addView(close);
+        }
+        LinearLayout heading = ui.column();
+        heading.setPadding(0, 0, ui.dp(8), 0);
+        TextView title = ui.text(name, 17, ui.ink, true);
+        title.setSingleLine(true);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        heading.addView(title);
+        String status = switch (mode) {
+            case "login" -> "登录站点";
+            case "balance" -> "正在读取余额…";
+            case "learn" -> "录制中 · 学习接口";
+            default -> "正在签到…";
+        };
+        TextView subtitle = ui.text(status, 13, learning ? ui.primary : ui.muted, false);
+        subtitle.setSingleLine(true);
+        subtitle.setEllipsize(TextUtils.TruncateAt.END);
+        heading.addView(subtitle);
+        bar.addView(heading, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        Button action = ui.button(learning ? "保存" : "完成", "check", true);
+        if (learning) action.setContentDescription("保存学习结果");
+        action.setOnClickListener(v -> {
+            if (learning) learnSave(); else finish();
+        });
+        bar.addView(action);
+        return bar;
+    }
 
-        TextView tip = new TextView(this);
-        tip.setText("录制中：请在下面的页面里手动点一次「签到」按钮，\n"
-                + "再点开余额页看一下余额，页面发出的请求我都在记。\n"
-                + "点右上角「保存」，我把真实接口和鉴权方式记到该站点。\n"
-                + "（只加载页面不算，要真的点一下按钮）");
-        tip.setTextColor(Color.rgb(200, 220, 213));
-        tip.setTextSize(12);
-        tip.setLineSpacing(dp(3), 1f);
+    private LinearLayout buildLearnBar(SqUi ui) {
+        LinearLayout box = ui.column();
+        box.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10));
+        box.setBackgroundColor(ui.card);
+        TextView tip = ui.text("在网页中签到并查看余额，完成后点右上角「保存」。", 13, ui.muted, false);
+        tip.setPadding(0, 0, 0, ui.dp(8));
         box.addView(tip);
 
-        learnCount = new TextView(this);
-        learnCount.setText("已记录 0 个请求（点这行看原始请求）");
-        learnCount.setTextColor(Color.rgb(77, 198, 165));
-        learnCount.setTextSize(12);
-        learnCount.setPadding(0, dp(7), 0, 0);
+        learnCount = ui.button("已记录 0 个请求 · 查看", null, false);
         learnCount.setTag("learnCount");
         // 点一下看录到的原始请求：排查"为什么没学到签到接口"时最有用
         learnCount.setOnClickListener(v -> showRawRequests());
-        box.addView(learnCount);
+        box.addView(learnCount, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return box;
     }
 
@@ -228,7 +206,7 @@ public class WebActivity extends Activity {
                 if (finished || isFinishing() || learnCount == null) return;
                 String n = unescape(value);
                 if (n == null || n.isEmpty()) n = "0";
-                learnCount.setText("已记录 " + n + " 个请求（点这行看原始请求）");
+                learnCount.setText("已记录 " + n + " 个请求 · 查看");
             });
             pollLearnCount();
         }, 260);
@@ -401,10 +379,6 @@ public class WebActivity extends Activity {
             Object decoded = new org.json.JSONTokener(v == null ? "null" : v).nextValue();
             return decoded instanceof String ? (String) decoded : null;
         } catch (Exception e) { return null; }
-    }
-
-    private int dp(int value) {
-        return (int) (value * getResources().getDisplayMetrics().density);
     }
 
     @Override

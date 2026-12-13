@@ -4,10 +4,10 @@
 
 ## 功能
 
-- 管理多个签到站点及站点访问配置
-- 按站点引擎调用签到和余额接口，也支持学习自定义接口
-- 快速查看和搜索已保存的余额
-- 调整站点显示顺序
+- **今日** 显示已启用站点的签到进度，支持全部签到和批量刷新余额。仅当天明确成功的结果计入进度，待确认、旧记录和停用站点不计入。
+- **站点** 支持按名称或域名搜索、按状态筛选、添加站点和调整顺序。点开站点可登录、签到、刷新余额、学习接口、编辑、停用或删除。
+- **余额** 按站点显示上次读取的余额与更新时间。点右上角的眼睛图标可同时隐藏列表和站点详情中的金额。
+- **设置** 可切换跟随系统、浅色或深色主题，以及导出和恢复 JSON 备份。备份不含登录状态。
 
 ## 环境要求
 
@@ -20,6 +20,11 @@
 在项目根目录执行：
 
     node tests/run-tests.cjs
+
+用 JDK 17 验证当天签到状态、跨日和异常结果的分类：
+
+    javac -encoding UTF-8 -d build/status-tests src/com/checkin/hub/TodayStatus.java tests/TodayStatusTest.java
+    java -cp build/status-tests com.checkin.hub.TodayStatusTest
 
 ## 构建 APK
 
@@ -43,4 +48,4 @@ Windows PowerShell：
 
 ## 版本
 
-当前源码对应 **1.8.2**（versionCode 13）。变更记录见 CHANGELOG.md，已构建 APK 位于 releases/v1.8.2。
+最近发布的版本为 **1.8.2**（versionCode 13）。主分支包含尚未发布的界面改版，详见 [更新日志](CHANGELOG.md)。
