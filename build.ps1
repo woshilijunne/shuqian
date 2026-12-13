@@ -26,7 +26,11 @@ $Zipalign = Join-Path $AndroidTools "zipalign.exe"
 $ApkSigner = Join-Path $AndroidTools "lib\apksigner.jar"
 $SourceDir = Join-Path $ProjectRoot "src\com\checkin\hub"
 $ResourceDir = Join-Path $ProjectRoot "res"
-$OutputRoot = if ($OutputDirectory) { $OutputDirectory } elseif ($env:SHUQIAN_OUT) { $env:SHUQIAN_OUT } else { Join-Path $ProjectRoot "out-1.8.2" }
+$ManifestPath = Join-Path $ProjectRoot "AndroidManifest.xml"
+[xml]$Manifest = Get-Content -LiteralPath $ManifestPath -Raw -Encoding UTF8
+$VersionName = $Manifest.DocumentElement.GetAttribute("versionName", "http://schemas.android.com/apk/res/android")
+if (-not $VersionName) { throw "Missing android:versionName in AndroidManifest.xml." }
+$OutputRoot = if ($OutputDirectory) { $OutputDirectory } elseif ($env:SHUQIAN_OUT) { $env:SHUQIAN_OUT } else { Join-Path $ProjectRoot "out-$VersionName" }
 $OutputRoot = [System.IO.Path]::GetFullPath($OutputRoot)
 if (Test-Path -LiteralPath $OutputRoot) { throw "Output directory already exists; choose a new output path." }
 
@@ -42,7 +46,7 @@ $ResourcesZip = Join-Path $OutputRoot "resources.zip"
 $BaseApk = Join-Path $OutputRoot "base.apk"
 $UnsignedApk = Join-Path $OutputRoot "unsigned.apk"
 $AlignedApk = Join-Path $OutputRoot "aligned.apk"
-$FinalApk = Join-Path $OutputRoot "shuqian-1.8.2.apk"
+$FinalApk = Join-Path $OutputRoot "shuqian-$VersionName.apk"
 
 Write-Output "[1/7] Compile Android resources"
 Invoke-BuildTool $Aapt2 @("compile", "--dir", $ResourceDir, "-o", $ResourcesZip)
@@ -59,7 +63,7 @@ $D8Args = @("-cp", $D8Jar, "com.android.tools.r8.D8", "--lib", $AndroidJar, "--o
 Invoke-BuildTool $Java $D8Args
 
 Write-Output "[4/7] Link Android package resources"
-$LinkArgs = @("link", "-o", $BaseApk, "-I", $AndroidJar, "--manifest", (Join-Path $ProjectRoot "AndroidManifest.xml"), "--min-sdk-version", "26", "--target-sdk-version", "34", "--auto-add-overlay", "-R", $ResourcesZip)
+$LinkArgs = @("link", "-o", $BaseApk, "-I", $AndroidJar, "--manifest", $ManifestPath, "--min-sdk-version", "26", "--target-sdk-version", "34", "--auto-add-overlay", "-R", $ResourcesZip)
 Invoke-BuildTool $Aapt2 $LinkArgs
 
 Write-Output "[5/7] Package DEX into APK"

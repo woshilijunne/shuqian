@@ -48,4 +48,4 @@ Windows PowerShell：
 
 ## 版本
 
-最近发布的版本为 **1.8.2**（versionCode 13）。主分支包含尚未发布的界面改版，详见 [更新日志](CHANGELOG.md)。
+最新版本为 **1.9.0**（versionCode 14）。[下载安装包](releases/v1.9.0/shuqian-1.9.0.apk) · [本版说明](releases/v1.9.0/UPDATE-NOTES.md) · [更新日志](CHANGELOG.md)
